@@ -1,0 +1,6 @@
+- name: Install webhook
+  hosts: all
+  gather_facts: false
+  roles:
+    - role: webhook
+      when: webhook_hooks | default([]) | length > 0

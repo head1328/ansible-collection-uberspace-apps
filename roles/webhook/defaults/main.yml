@@ -1,0 +1,6 @@
+webhook_version: "2.8.3"
+webhook_dir: "{{ ansible_facts['user_dir'] }}/webhook"
+# Systemd user service running webhook, restarted after an update
+webhook_service: webhook
+# Hooks: id, script (path on the controller), secret and optional workdir
+webhook_hooks: []

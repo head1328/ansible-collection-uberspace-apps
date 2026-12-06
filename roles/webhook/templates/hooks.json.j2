@@ -1,0 +1,25 @@
+{% set hooks = [] %}
+{% for hook in webhook_hooks %}
+{%   set _ = hooks.append({
+       'id': hook.id,
+       'execute-command': webhook_dir ~ '/' ~ hook.id ~ '.sh',
+       'command-working-directory': hook.workdir | default(webhook_dir),
+       'include-command-output-in-response': true,
+       'include-command-output-in-response-on-error': true,
+       'trigger-rule': {
+         'match': {
+           'type': 'payload-hmac-sha512',
+           'secret': hook.secret,
+           'parameter': {'source': 'header', 'name': 'X-Signature'},
+         },
+       },
+       'pass-arguments-to-command': [
+         {'source': 'payload', 'name': 'package.name'},
+         {'source': 'payload', 'name': 'package.environment'},
+       ],
+       'pass-file-to-command': [
+         {'source': 'payload', 'name': 'package', 'envname': 'ENV_DEPLOY_PACKAGE', 'base64decode': true},
+       ],
+     }) %}
+{% endfor %}
+{{ hooks | to_nice_json(indent=2) }}
