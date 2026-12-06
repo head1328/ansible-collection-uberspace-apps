@@ -2,5 +2,5 @@
   hosts: all
   gather_facts: false
   roles:
-    - role: webhook
+    - role: head1328.uberspace_apps.webhook
       when: webhook_hooks | default([]) | length > 0

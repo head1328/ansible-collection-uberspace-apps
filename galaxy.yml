@@ -1,0 +1,29 @@
+namespace: head1328
+name: uberspace_apps
+version: 0.1.0
+readme: README.md
+authors:
+  - head1328
+description: Playbooks for apps on Uberspace 8 asteroids, complementing the head1328.uberspace collection
+license:
+  - GPL-3.0-or-later
+repository: https://codeberg.org/head1328/ansible-collection-uberspace-apps
+issues: https://codeberg.org/head1328/ansible-collection-uberspace-apps/issues
+tags:
+  - application
+  - uberspace
+  - hosting
+  - webhook
+build_ignore:
+  - .direnv
+  - .envrc
+  - flake.nix
+  - flake.lock
+  - .ansible-lint
+  - .editorconfig
+  - .github
+  - .markdownlint-cli2.jsonc
+  - .pre-commit-config.yaml
+  - .woodpecker
+  - .yamllint
+  - "*.tar.gz"
