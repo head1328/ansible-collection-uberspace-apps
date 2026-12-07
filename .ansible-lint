@@ -1,6 +1,3 @@
 exclude_paths:
   - .ansible/
   - .direnv/
-
-warn_list:
-  - galaxy[no-changelog]

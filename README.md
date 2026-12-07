@@ -19,9 +19,7 @@ The playbooks only install and configure the app. Domains, backends and services
 ```yaml
 collections:
   - name: head1328.uberspace
-  - name: https://codeberg.org/head1328/ansible-collection-uberspace-apps.git
-    type: git
-    version: main
+  - name: head1328.uberspace_apps
 ```
 
 ```sh
