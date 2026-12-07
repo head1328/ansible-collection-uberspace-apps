@@ -1,0 +1,13 @@
+when:
+  - event: tag
+
+steps:
+  - name: publish
+    image: public.ecr.aws/docker/library/python:3.15
+    environment:
+      GALAXY_API_KEY:
+        from_secret: galaxy_api_key
+    commands:
+      - pip install ansible-core
+      - ansible-galaxy collection build
+      - ansible-galaxy collection publish head1328-uberspace_apps-*.tar.gz --api-key "$${GALAXY_API_KEY}"

@@ -10,8 +10,10 @@ steps:
       - pip install pre-commit
       - pre-commit run --all-files --show-diff-on-failure
 
+  # Runs the same import checks as Galaxy on the built artifact.
   - name: build
     image: public.ecr.aws/docker/library/python:3.15
     commands:
-      - pip install ansible-core
+      - pip install ansible-core galaxy-importer
       - ansible-galaxy collection build
+      - galaxy-importer --fail-on-error head1328-uberspace_apps-*.tar.gz
