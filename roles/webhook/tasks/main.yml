@@ -44,7 +44,8 @@
     label: "{{ item.id }}"
   when: not _webhook_dir_missing
 
-# diff stays off: the hooks carry secrets. webhook -hotreload picks up changes.
+# diff stays off: the hooks carry secrets. -hotreload misses the atomic replace
+# of the file, so the service restarts below when the file is newer than the process.
 - name: Write hooks
   ansible.builtin.template:
     src: hooks.json.j2
@@ -59,12 +60,33 @@
     path: "{{ ansible_facts['user_dir'] }}/.config/systemd/user/{{ webhook_service }}.service"
   register: _webhook_service_unit
 
-- name: Restart webhook after update
+- name: Get webhook service state
+  ansible.builtin.systemd_service:
+    name: "{{ webhook_service }}"
+    scope: user
+  register: _webhook_service_state
+  when: _webhook_service_unit.stat.exists
+
+- name: Read boot time
+  ansible.builtin.slurp:
+    src: /proc/stat
+  register: _webhook_proc_stat
+
+- name: Check hooks file
+  ansible.builtin.stat:
+    path: "{{ webhook_dir }}/hooks.json"
+  register: _webhook_hooks_stat
+
+# btime has whole seconds, the 2 s margin keeps the comparison stable.
+- name: Restart webhook after update or hooks change
+  vars:
+    _btime: "{{ _webhook_proc_stat.content | b64decode | regex_search('btime (\\d+)', '\\1') | first | int }}"
+    _started: "{{ _btime | int + (_webhook_service_state.status.ExecMainStartTimestampMonotonic | int) / 1000000 }}"
   ansible.builtin.systemd_service:
     name: "{{ webhook_service }}"
     scope: user
     state: restarted
   when:
-    - _webhook_install is changed
     - _webhook_service_unit.stat.exists
     - not ansible_check_mode
+    - _webhook_install is changed or (_webhook_hooks_stat.stat.exists and _webhook_hooks_stat.stat.mtime > _started | float + 2)

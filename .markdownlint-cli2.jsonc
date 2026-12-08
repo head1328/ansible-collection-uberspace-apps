@@ -5,6 +5,10 @@
       "tables": false,
       "code_blocks": false
     },
+    // Keep a Changelog repeats "Added", "Fixed" etc. under each version.
+    "MD024": {
+      "siblings_only": true
+    },
     "MD033": {
       "allowed_elements": ["img"]
     },
