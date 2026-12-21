@@ -1,0 +1,6 @@
+{% if spamfilter_autolearn %}
+autolearn {
+  spam_threshold = {{ spamfilter_autolearn_spam }};
+  ham_threshold = {{ spamfilter_autolearn_ham }};
+}
+{% endif %}

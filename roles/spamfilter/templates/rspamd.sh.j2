@@ -1,0 +1,5 @@
+#!/bin/sh
+# The packaged rules come from /etc/rspamd, local settings of the host from its local.d are not loaded.
+d={{ spamfilter_dir }}/rspamd
+exec rspamd -f -c /etc/rspamd/rspamd.conf \
+  --var=LOCAL_CONFDIR="$d" --var=RUNDIR="$d/run" --var=DBDIR="$d/db" --var=LOGDIR="$d/log"

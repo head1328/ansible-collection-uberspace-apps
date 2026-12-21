@@ -1,0 +1,6 @@
+- name: Install spamfilter
+  hosts: all
+  gather_facts: false
+  roles:
+    - role: head1328.uberspace_apps.spamfilter
+      when: spamfilter_imap_user | default('') | length > 0

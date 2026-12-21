@@ -32,6 +32,7 @@ ansible-playbook head1328.uberspace_apps.webhook --check --diff
 
 ## Apps
 
+- [spamfilter](./docs/spamfilter.md)
 - [webhook](./docs/webhook.md)
 
 ## Development

@@ -1,0 +1,14 @@
+{{ {
+  'host': spamfilter_imap_host,
+  'user': spamfilter_imap_user,
+  'spam_folder': spamfilter_folder,
+  'ham_folders': spamfilter_ham_folders,
+  'threshold': spamfilter_threshold | float,
+  'ham_min_age_days': spamfilter_ham_min_age_days | int,
+  'ham_batch': spamfilter_ham_batch | int,
+  'idle_seconds': 1500,
+  'mx_pattern': spamfilter_mx_pattern,
+  'rspamd_normal': spamfilter_dir ~ '/rspamd/run/normal.sock',
+  'rspamd_controller': spamfilter_dir ~ '/rspamd/run/controller.sock',
+  'state': spamfilter_dir ~ '/state.json',
+} | to_nice_json(indent=2) }}

@@ -1,0 +1,97 @@
+- name: Gather minimal facts
+  ansible.builtin.setup:
+    gather_subset: [min]
+
+- name: Check IMAP user
+  ansible.builtin.assert:
+    that: spamfilter_imap_user | length > 0
+    fail_msg: spamfilter_imap_user is required
+    quiet: true
+
+- name: Create spamfilter directories
+  ansible.builtin.file:
+    path: "{{ spamfilter_dir }}/{{ item }}"
+    state: directory
+    mode: "0700"
+  loop: ["", valkey, rspamd, rspamd/local.d, rspamd/override.d, rspamd/run, rspamd/db, rspamd/log]
+  register: _spamfilter_dirs
+
+# In check mode the directories are not created, so nothing can be placed in them.
+- name: Note missing spamfilter directory in check mode
+  ansible.builtin.set_fact:
+    _spamfilter_dir_missing: "{{ ansible_check_mode and _spamfilter_dirs is changed }}"
+
+- name: Write Valkey config
+  ansible.builtin.template:
+    src: valkey.conf.j2
+    dest: "{{ spamfilter_dir }}/valkey/valkey.conf"
+    mode: "0600"
+  when: not _spamfilter_dir_missing
+  register: _spamfilter_valkey
+
+- name: Write rspamd start script
+  ansible.builtin.template:
+    src: rspamd.sh.j2
+    dest: "{{ spamfilter_dir }}/rspamd.sh"
+    mode: "0755"
+  when: not _spamfilter_dir_missing
+  register: _spamfilter_rspamd_script
+
+- name: Write rspamd config
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ spamfilter_dir }}/rspamd/{{ item }}"
+    mode: "0600"
+  loop:
+    - local.d/classifier-bayes.conf
+    - local.d/options.inc
+    - local.d/redis.conf
+    - override.d/logging.inc
+    - override.d/worker-normal.inc
+    - override.d/worker-controller.inc
+    - override.d/worker-proxy.inc
+    - override.d/worker-fuzzy.inc
+  when: not _spamfilter_dir_missing
+  register: _spamfilter_rspamd_config
+
+- name: Copy spamfilter script
+  ansible.builtin.copy:
+    src: spamfilter.py
+    dest: "{{ spamfilter_dir }}/spamfilter.py"
+    mode: "0755"
+  when: not _spamfilter_dir_missing
+  register: _spamfilter_script
+
+- name: Write spamfilter config
+  ansible.builtin.template:
+    src: spamfilter.json.j2
+    dest: "{{ spamfilter_dir }}/spamfilter.json"
+    mode: "0600"
+  when: not _spamfilter_dir_missing
+  register: _spamfilter_config
+
+# The units come from head1328.uberspace.service and may not exist yet on the first run.
+- name: Check spamfilter service units
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.config/systemd/user/{{ item }}.service"
+  loop: ["{{ spamfilter_service_valkey }}", "{{ spamfilter_service_rspamd }}", "{{ spamfilter_service_watch }}"]
+  register: _spamfilter_units
+
+- name: Restart services after changes
+  ansible.builtin.systemd_service:
+    name: "{{ item.name }}"
+    scope: user
+    state: restarted
+  loop:
+    - name: "{{ spamfilter_service_valkey }}"
+      changed: "{{ _spamfilter_valkey is changed }}"
+    - name: "{{ spamfilter_service_rspamd }}"
+      changed: "{{ _spamfilter_rspamd_script is changed or _spamfilter_rspamd_config is changed }}"
+    - name: "{{ spamfilter_service_watch }}"
+      changed: "{{ _spamfilter_script is changed or _spamfilter_config is changed }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - not ansible_check_mode
+    - item.changed | bool
+    - item.name in _spamfilter_units.results | selectattr('stat.exists') | map(attribute='item') | list

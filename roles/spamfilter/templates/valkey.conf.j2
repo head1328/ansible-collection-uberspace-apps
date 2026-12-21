@@ -1,0 +1,9 @@
+port 0
+unixsocket {{ spamfilter_dir }}/valkey/valkey.sock
+unixsocketperm 700
+daemonize no
+dir {{ spamfilter_dir }}/valkey
+appendonly yes
+save ""
+maxmemory {{ spamfilter_valkey_maxmemory }}
+maxmemory-policy allkeys-lru

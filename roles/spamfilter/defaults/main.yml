@@ -1,0 +1,21 @@
+spamfilter_dir: "{{ ansible_facts['user_dir'] }}/spamfilter"
+spamfilter_imap_host: "{{ ansible_host | default(inventory_hostname) }}"
+# Mail address whose INBOX is filtered; the password comes from the credential imap-password
+spamfilter_imap_user: ""
+spamfilter_folder: Spam
+spamfilter_ham_folders: [INBOX]
+spamfilter_threshold: 6
+# Mail older than this is learned as ham, at most spamfilter_ham_batch mails per folder and run
+spamfilter_ham_min_age_days: 14
+spamfilter_ham_batch: 200
+# rspamd learns scored mail at or above the spam and at or below the ham threshold
+spamfilter_autolearn: true
+spamfilter_autolearn_spam: 12
+spamfilter_autolearn_ham: -1
+# Receiving MX hosts, used to find the sender IP in the Received headers
+spamfilter_mx_pattern: 'in\d+-[a-z0-9]+-mx\.uberspace\.de'
+spamfilter_valkey_maxmemory: 128mb
+# Systemd user services from head1328.uberspace.service, restarted after changes
+spamfilter_service_valkey: spamfilter-valkey
+spamfilter_service_rspamd: spamfilter-rspamd
+spamfilter_service_watch: spamfilter
